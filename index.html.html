@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning in the Age of ChatGPT — Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0F6E56; --teal-light: #E1F5EE; --teal-mid: #1D9E75; --teal-dark: #085041;
+    --ink: #1a1a1a; --ink-soft: #444; --ink-muted: #777; --ink-faint: #aaa;
+    --surface: #fff; --bg: #f4f7f5; --border: #d8e8e2; --border-soft: #eaf2ef;
+    --accent: #0F6E56; --accent-hover: #085041;
+    --danger: #A32D2D; --danger-light: #FCEBEB;
+    --radius: 12px; --radius-sm: 8px; --radius-lg: 20px;
+    --shadow: 0 2px 16px rgba(15,110,86,0.08);
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-brand {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--teal);
+    letter-spacing: -0.02em;
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 320px;
+    margin-left: 2rem;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border-soft);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--teal-mid);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 6rem;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .pi-photo-frame {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 3px solid var(--teal-light);
+    background: var(--teal-light);
+    margin: 0 auto 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--teal);
+    overflow: hidden;
+  }
+  .pi-photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .cover-subtitle { font-size: 14px; color: var(--ink-muted); margin-bottom: 1.5rem; }
+  .pi-info {
+    background: var(--teal-light);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+  }
+  .pi-info-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--teal-dark);
+    margin-bottom: 2px;
+  }
+  .pi-info-role { font-size: 13px; color: var(--teal); line-height: 1.6; }
+  .pi-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .pi-badge {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 2px 10px;
+    font-size: 11px;
+    color: var(--teal-dark);
+    white-space: nowrap;
+  }
+  .cover-note { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+  .scale-legend {
+    display: flex; gap: 0; margin: 1.25rem 0 0;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+    font-size: 11px;
+  }
+  .scale-legend span {
+    flex: 1; text-align: center; padding: 6px 4px;
+    background: var(--surface); border-right: 1px solid var(--border);
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+  .scale-legend span:last-child { border-right: none; }
+
+  /* ── SECTION CARDS ── */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .section-card.active { display: block; }
+  .section-tag {
+    display: inline-block;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .section-desc { font-size: 13px; color: var(--ink-muted); margin-bottom: 1.75rem; line-height: 1.6; }
+
+  /* ── QUESTIONS ── */
+  .question { margin-bottom: 1.75rem; }
+  .question:last-child { margin-bottom: 0; }
+  .q-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+  .q-label .q-code {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--teal);
+    background: var(--teal-light);
+    padding: 1px 7px;
+    border-radius: 99px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .q-hint { font-size: 12px; color: var(--ink-faint); margin-bottom: 0.6rem; font-style: italic; }
+  .q-required { color: var(--danger); font-size: 12px; }
+
+  /* Text input */
+  .q-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .q-input:focus {
+    border-color: var(--teal-mid);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  textarea.q-input { min-height: 100px; resize: vertical; line-height: 1.6; }
+
+  /* Radio / Checkbox */
+  .radio-group, .check-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-option, .check-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .radio-option:hover, .check-option:hover {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+  }
+  .radio-option input, .check-option input { margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; }
+  .radio-option label, .check-option label {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .radio-option.selected, .check-option.checked {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+  }
+  .radio-option.selected label, .check-option.checked label { color: var(--teal-dark); font-weight: 500; }
+
+  /* Likert Grid */
+  .likert-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .likert-table thead th {
+    text-align: center;
+    padding: 8px 6px;
+    color: var(--teal-dark);
+    font-weight: 600;
+    font-size: 12px;
+    background: var(--teal-light);
+    border-bottom: 2px solid var(--border);
+    width: 9%;
+  }
+  .likert-table thead th:first-child { text-align: left; width: 55%; }
+  .likert-table tbody tr { border-bottom: 1px solid var(--border-soft); }
+  .likert-table tbody tr:last-child { border-bottom: none; }
+  .likert-table tbody tr:hover td { background: #f9fdfb; }
+  .likert-table tbody td {
+    padding: 10px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .likert-table tbody td:first-child {
+    text-align: left;
+    padding-left: 4px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .likert-table tbody td .item-code {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-right: 4px;
+    display: inline-block;
+  }
+  .likert-table input[type="radio"] { accent-color: var(--teal); width: 16px; height: 16px; cursor: pointer; }
+  .likert-scroll { overflow-x: auto; }
+
+  /* Scale labels under likert */
+  .likert-scale-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 10px;
+    color: var(--ink-faint);
+    border-top: 1px solid var(--border-soft);
+    margin-top: 4px;
+  }
+
+  /* ── NAVIGATION ── */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 12px;
+  }
+  .btn {
+    padding: 11px 28px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    outline: none;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--border-soft); color: var(--ink); }
+  .btn-success {
+    background: var(--teal-mid);
+    color: white;
+  }
+  .btn-success:hover { background: var(--teal); }
+
+  /* Step dots */
+  .step-dots {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .step-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.2s;
+  }
+  .step-dot.done { background: var(--teal-mid); }
+  .step-dot.active { background: var(--teal); width: 20px; border-radius: 99px; }
+
+  /* ── VALIDATION ── */
+  .error-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 4px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+  .q-input.error, .likert-error { border-color: var(--danger) !important; }
+  .validation-banner {
+    background: var(--danger-light);
+    border: 1px solid #F7C1C1;
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .validation-banner.show { display: block; }
+
+  /* ── CONFIRMATION ── */
+  #confirmation {
+    display: none;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+  #confirmation.active { display: block; }
+  .confirm-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 32px;
+  }
+  .confirm-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    margin-bottom: 0.75rem;
+    color: var(--ink);
+  }
+  .confirm-text { font-size: 14px; color: var(--ink-muted); line-height: 1.7; margin-bottom: 2rem; }
+  .btn-export {
+    background: var(--teal);
+    color: white;
+    padding: 13px 36px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: var(--font-body);
+    margin: 0 6px;
+    transition: background 0.15s;
+  }
+  .btn-export:hover { background: var(--teal-dark); }
+  .btn-export-ghost {
+    background: transparent;
+    color: var(--teal);
+    padding: 13px 36px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    font-family: var(--font-body);
+    margin: 0 6px;
+    transition: all 0.15s;
+  }
+  .btn-export-ghost:hover { border-color: var(--teal); background: var(--teal-light); }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 0 1rem; }
+    .container { padding: 1.5rem 1rem 5rem; }
+    .section-card { padding: 1.5rem; }
+    .cover { padding: 2rem 1.25rem; }
+    .likert-table thead th, .likert-table tbody td { padding: 8px 3px; font-size: 11px; }
+    .likert-table thead th:first-child { width: 42%; }
+    .btn { padding: 10px 18px; font-size: 13px; }
+    .nav-bar { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="topbar-brand">ChatGPT Learning Survey</span>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">Step 1</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- COVER PAGE -->
+  <div class="section-card active" id="page-cover">
+    <div class="cover">
+      <div class="pi-photo-frame" id="piPhotoFrame">KG</div>
+      <h1 class="cover-title">Learning in the Age of ChatGPT</h1>
+      <p class="cover-subtitle">A Mixed-Methods Research Instrument</p>
+      <div class="pi-info">
+        <div class="pi-info-name">Dr. Ken D. Gorro, DIT — Principal Investigator</div>
+        <div class="pi-info-role">
+          Director, Center for Cloud Computing, Big Data &amp; AI (CCCBDAI)<br>
+          Research Chairperson · CTU Faculty Association President<br>
+          Cebu Technological University – Carmen Campus, Philippines
+        </div>
+        <div class="pi-meta">
+          <span class="pi-badge">Scopus ID: 57201646135</span>
+          <span class="pi-badge">ORCID: 0000-0001-5423-373X</span>
+          <span class="pi-badge">h-index: 8</span>
+          <span class="pi-badge">30+ Publications</span>
+        </div>
+      </div>
+      <p class="cover-note">
+        This survey measures genuine English language learning outcomes, ChatGPT usage patterns, and pedagogical integration across students, BSED English pre-service teachers, and in-service English teachers.<br><br>
+        <strong>Research Design:</strong> Concurrent Triangulation Mixed-Methods<br>
+        All responses are strictly confidential and used for research purposes only.
+      </p>
+      <div class="scale-legend">
+        <span>1<br>Strongly Disagree</span>
+        <span>2<br>Disagree</span>
+        <span>3<br>Neutral</span>
+        <span>4<br>Agree</span>
+        <span>5<br>Strongly Agree</span>
+      </div>
+    </div>
+
+    <!-- RESPONDENT TYPE -->
+    <div class="question">
+      <div class="q-label">I am a... <span class="q-required">*</span></div>
+      <div class="radio-group" id="respondentType">
+        <label class="radio-option"><input type="radio" name="respondentType" value="student"><span style="margin-top:1px">&#9679;</span><label>Student <span style="color:var(--ink-muted);font-size:12px">(not enrolled in BSED English)</span></label></label>
+        <label class="radio-option"><input type="radio" name="respondentType" value="bsed"><span style="margin-top:1px">&#9679;</span><label>BSED English Pre-service Teacher <span style="color:var(--ink-muted);font-size:12px">(currently enrolled in BSED English program)</span></label></label>
+        <label class="radio-option"><input type="radio" name="respondentType" value="teacher"><span style="margin-top:1px">&#9679;</span><label>In-service English Teacher <span style="color:var(--ink-muted);font-size:12px">(currently teaching English in school or college)</span></label></label>
+      </div>
+      <div class="error-msg" id="err-respondentType">Please select your respondent type to continue.</div>
+    </div>
+
+    <div class="nav-bar">
+      <div></div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots"></div>
+        <button class="btn btn-primary" onclick="startSurvey()">Begin Survey →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ STUDENT SECTIONS ═══════════════════════ -->
+
+  <!-- S-A: Student Profile -->
+  <div class="section-card" id="page-s-profile" data-strand="student">
+    <div class="validation-banner" id="vb-s-profile">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Student · Part A</span>
+    <h2 class="section-title">Student Profile</h2>
+    <p class="section-desc">Basic information about your academic background and ChatGPT usage habits.</p>
+
+    <div class="question">
+      <div class="q-label">Year level / Grade level</div>
+      <div class="q-hint">e.g. Grade 11, 1st Year College, 2nd Year College</div>
+      <input class="q-input" type="text" id="s-yearlevel" placeholder="Your year or grade level">
+    </div>
+    <div class="question">
+      <div class="q-label">Program or strand enrolled in</div>
+      <div class="q-hint">e.g. STEM, ABM, BS Information Technology, BS Computer Science</div>
+      <input class="q-input" type="text" id="s-program" placeholder="Your program or strand">
+    </div>
+    <div class="question">
+      <div class="q-label">English course or subject currently enrolled in</div>
+      <div class="q-hint">e.g. Purposive Communication, English for Academic and Professional Purposes</div>
+      <input class="q-input" type="text" id="s-subject" placeholder="Your English subject">
+    </div>
+    <div class="question">
+      <div class="q-label">How often do you use ChatGPT for school-related tasks? <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="s-freq" value="Never"><label>Never</label></label>
+        <label class="radio-option"><input type="radio" name="s-freq" value="Once a month or less"><label>Once a month or less</label></label>
+        <label class="radio-option"><input type="radio" name="s-freq" value="Once a week"><label>Once a week</label></label>
+        <label class="radio-option"><input type="radio" name="s-freq" value="Several times a week"><label>Several times a week</label></label>
+        <label class="radio-option"><input type="radio" name="s-freq" value="Daily"><label>Daily</label></label>
+      </div>
+      <div class="error-msg" id="err-s-freq">Please select an option.</div>
+    </div>
+    <div class="question">
+      <div class="q-label">Primary device you use to access ChatGPT</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="s-device" value="Mobile phone"><label>Mobile phone</label></label>
+        <label class="radio-option"><input type="radio" name="s-device" value="Laptop or desktop computer"><label>Laptop or desktop computer</label></label>
+        <label class="radio-option"><input type="radio" name="s-device" value="Tablet"><label>Tablet</label></label>
+        <label class="radio-option"><input type="radio" name="s-device" value="I do not use ChatGPT"><label>I do not use ChatGPT</label></label>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-s-profile"></div>
+        <button class="btn btn-primary" onclick="nextPage('s-profile')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S-D1: Student Learning Outcomes -->
+  <div class="section-card" id="page-s-d1" data-strand="student">
+    <div class="validation-banner" id="vb-s-d1">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Student · Dimension 1</span>
+    <h2 class="section-title">Actual Learning Outcomes</h2>
+    <p class="section-desc">Rate your agreement with each statement. Use the 1–5 scale below.</p>
+    <div class="likert-scroll">
+      <table class="likert-table" id="grid-s-d1">
+        <thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody id="body-s-d1"></tbody>
+      </table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-s-d1"></div>
+        <button class="btn btn-primary" onclick="nextPage('s-d1')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S-D2 -->
+  <div class="section-card" id="page-s-d2" data-strand="student">
+    <div class="validation-banner" id="vb-s-d2">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Student · Dimension 2</span>
+    <h2 class="section-title">ChatGPT Usage Patterns</h2>
+    <p class="section-desc">Rate how accurately each statement describes your ChatGPT behavior.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-s-d2"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-s-d2"></div>
+        <button class="btn btn-primary" onclick="nextPage('s-d2')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S-D3 -->
+  <div class="section-card" id="page-s-d3" data-strand="student">
+    <div class="validation-banner" id="vb-s-d3">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Student · Dimension 3</span>
+    <h2 class="section-title">Metacognitive Awareness</h2>
+    <p class="section-desc">These items assess your self-awareness and critical reflection on AI-assisted learning.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-s-d3"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-s-d3"></div>
+        <button class="btn btn-primary" onclick="nextPage('s-d3')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S-QUAL -->
+  <div class="section-card" id="page-s-qual" data-strand="student">
+    <div class="validation-banner" id="vb-s-qual">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Student · Part B — Open-Ended</span>
+    <h2 class="section-title">Student Reflection</h2>
+    <p class="section-desc">Answer as honestly and specifically as possible. Responses will be analyzed qualitatively.</p>
+
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-S1</span> Describe a specific English task where using ChatGPT helped you learn something new. What exactly did you learn?</div>
+      <div class="q-hint">Be as specific as possible — name the task, the skill, and how you know you learned it.</div>
+      <textarea class="q-input" id="s-oq1" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-S2</span> Describe a time when using ChatGPT made you feel you were NOT actually learning. What happened?</div>
+      <div class="q-hint">What would have made that experience a real learning opportunity instead?</div>
+      <textarea class="q-input" id="s-oq2" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-S3</span> Share the exact prompt you most often type into ChatGPT when doing English homework.</div>
+      <div class="q-hint">e.g. "Write me an essay about..." or "Check my grammar in this paragraph: ..."</div>
+      <textarea class="q-input" id="s-oq3" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-S4</span> If you could advise your English teacher on how to design tasks so students genuinely learn even with ChatGPT available, what would you say? <span style="color:var(--ink-faint);font-size:12px">(Optional)</span></div>
+      <textarea class="q-input" id="s-oq4" placeholder="Your response here..."></textarea>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-s-qual"></div>
+        <button class="btn btn-primary" onclick="nextPage('s-qual')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ BSED SECTIONS ═══════════════════════ -->
+
+  <!-- B-A: BSED Profile -->
+  <div class="section-card" id="page-b-profile" data-strand="bsed">
+    <div class="validation-banner" id="vb-b-profile">Please answer all required questions before continuing.</div>
+    <span class="section-tag">BSED English · Part A</span>
+    <h2 class="section-title">Pre-service Teacher Profile</h2>
+    <p class="section-desc">Basic information about your BSED English program and teaching experience.</p>
+
+    <div class="question">
+      <div class="q-label">Year level in BSED English program <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="b-year" value="1st Year"><label>1st Year</label></label>
+        <label class="radio-option"><input type="radio" name="b-year" value="2nd Year"><label>2nd Year</label></label>
+        <label class="radio-option"><input type="radio" name="b-year" value="3rd Year"><label>3rd Year</label></label>
+        <label class="radio-option"><input type="radio" name="b-year" value="4th Year"><label>4th Year</label></label>
+      </div>
+      <div class="error-msg" id="err-b-year">Please select an option.</div>
+    </div>
+    <div class="question">
+      <div class="q-label">English methods or language teaching courses you have taken or are currently taking</div>
+      <div class="q-hint">e.g. Teaching English as a Second Language, Language Teaching Methodologies</div>
+      <input class="q-input" type="text" id="b-courses" placeholder="Your language teaching courses">
+    </div>
+    <div class="question">
+      <div class="q-label">Have you had actual classroom teaching experience? <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="b-exp" value="Yes, I have completed practice teaching"><label>Yes, I have completed practice teaching</label></label>
+        <label class="radio-option"><input type="radio" name="b-exp" value="Yes, I am currently in practice teaching"><label>Yes, I am currently in practice teaching</label></label>
+        <label class="radio-option"><input type="radio" name="b-exp" value="Not yet — I have only done observation"><label>Not yet — I have only done observation</label></label>
+        <label class="radio-option"><input type="radio" name="b-exp" value="Not yet — I have not started field experience"><label>Not yet — I have not started field experience</label></label>
+      </div>
+      <div class="error-msg" id="err-b-exp">Please select an option.</div>
+    </div>
+    <div class="question">
+      <div class="q-label">How often do you use ChatGPT for academic or lesson planning tasks? <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="b-freq" value="Never"><label>Never</label></label>
+        <label class="radio-option"><input type="radio" name="b-freq" value="Once a month or less"><label>Once a month or less</label></label>
+        <label class="radio-option"><input type="radio" name="b-freq" value="Once a week"><label>Once a week</label></label>
+        <label class="radio-option"><input type="radio" name="b-freq" value="Several times a week"><label>Several times a week</label></label>
+        <label class="radio-option"><input type="radio" name="b-freq" value="Daily"><label>Daily</label></label>
+      </div>
+      <div class="error-msg" id="err-b-freq">Please select an option.</div>
+    </div>
+    <div class="question">
+      <div class="q-label">Has your BSED English curriculum included any formal discussion on GenAI tools in English language teaching? <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="b-curriculum" value="Yes, it has been a dedicated topic or module"><label>Yes, it has been a dedicated topic or module</label></label>
+        <label class="radio-option"><input type="radio" name="b-curriculum" value="It has been mentioned briefly in passing"><label>It has been mentioned briefly in passing</label></label>
+        <label class="radio-option"><input type="radio" name="b-curriculum" value="No, it has not been discussed at all"><label>No, it has not been discussed at all</label></label>
+        <label class="radio-option"><input type="radio" name="b-curriculum" value="I am not sure"><label>I am not sure</label></label>
+      </div>
+      <div class="error-msg" id="err-b-curriculum">Please select an option.</div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-b-profile"></div>
+        <button class="btn btn-primary" onclick="nextPage('b-profile')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B-D1 -->
+  <div class="section-card" id="page-b-d1" data-strand="bsed">
+    <div class="validation-banner" id="vb-b-d1">Please answer all required questions before continuing.</div>
+    <span class="section-tag">BSED English · Dimension 1</span>
+    <h2 class="section-title">GenAI Integration in the BSED Curriculum</h2>
+    <p class="section-desc">Rate your agreement with each statement.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-b-d1"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-b-d1"></div>
+        <button class="btn btn-primary" onclick="nextPage('b-d1')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B-D2 -->
+  <div class="section-card" id="page-b-d2" data-strand="bsed">
+    <div class="validation-banner" id="vb-b-d2">Please answer all required questions before continuing.</div>
+    <span class="section-tag">BSED English · Dimension 2</span>
+    <h2 class="section-title">ChatGPT Usage as a Pre-service Teacher</h2>
+    <p class="section-desc">Rate how accurately each statement describes your behavior.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-b-d2"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-b-d2"></div>
+        <button class="btn btn-primary" onclick="nextPage('b-d2')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B-D3 -->
+  <div class="section-card" id="page-b-d3" data-strand="bsed">
+    <div class="validation-banner" id="vb-b-d3">Please answer all required questions before continuing.</div>
+    <span class="section-tag">BSED English · Dimension 3</span>
+    <h2 class="section-title">Promoting Learning While Teaching English with GenAI</h2>
+    <p class="section-desc">These items assess your readiness to ensure genuine learning when you become a teacher.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-b-d3"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-b-d3"></div>
+        <button class="btn btn-primary" onclick="nextPage('b-d3')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B-QUAL -->
+  <div class="section-card" id="page-b-qual" data-strand="bsed">
+    <div class="validation-banner" id="vb-b-qual">Please answer all required questions before continuing.</div>
+    <span class="section-tag">BSED English · Part B — Open-Ended</span>
+    <h2 class="section-title">Pre-service Teacher Reflection</h2>
+    <p class="section-desc">Answer each question thoughtfully. Your responses will be analyzed qualitatively.</p>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-B1</span> How should the BSED English curriculum be updated to prepare future teachers for classrooms where students have access to ChatGPT?</div>
+      <textarea class="q-input" id="b-oq1" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-B2</span> Describe one lesson or activity you would use as a future teacher to ensure genuine learning even when students have access to ChatGPT.</div>
+      <textarea class="q-input" id="b-oq2" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-B3</span> Share a prompt you have used or would use with ChatGPT to improve your English teaching skills — not to have it do your work for you.</div>
+      <textarea class="q-input" id="b-oq3" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-B4</span> What is the biggest gap in your BSED English program regarding GenAI-enabled teaching? What should be added or changed? <span style="color:var(--ink-faint);font-size:12px">(Optional)</span></div>
+      <textarea class="q-input" id="b-oq4" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-b-qual"></div>
+        <button class="btn btn-primary" onclick="nextPage('b-qual')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ TEACHER SECTIONS ═══════════════════════ -->
+
+  <!-- T-A: Teacher Profile -->
+  <div class="section-card" id="page-t-profile" data-strand="teacher">
+    <div class="validation-banner" id="vb-t-profile">Please answer all required questions before continuing.</div>
+    <span class="section-tag">In-service Teacher · Part A</span>
+    <h2 class="section-title">Teacher Profile</h2>
+    <p class="section-desc">Basic information about your English teaching background and stance on ChatGPT.</p>
+    <div class="question">
+      <div class="q-label">Years of English teaching experience</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="t-years" value="Less than 2 years"><label>Less than 2 years</label></label>
+        <label class="radio-option"><input type="radio" name="t-years" value="2–5 years"><label>2–5 years</label></label>
+        <label class="radio-option"><input type="radio" name="t-years" value="6–10 years"><label>6–10 years</label></label>
+        <label class="radio-option"><input type="radio" name="t-years" value="More than 10 years"><label>More than 10 years</label></label>
+      </div>
+    </div>
+    <div class="question">
+      <div class="q-label">English subjects you currently handle</div>
+      <div class="q-hint">e.g. Oral Communication, Literature, English for Academic Purposes</div>
+      <input class="q-input" type="text" id="t-subjects" placeholder="Your English subjects">
+    </div>
+    <div class="question">
+      <div class="q-label">School level you teach</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="t-level" value="Junior High School (JHS)"><label>Junior High School (JHS)</label></label>
+        <label class="radio-option"><input type="radio" name="t-level" value="Senior High School (SHS)"><label>Senior High School (SHS)</label></label>
+        <label class="radio-option"><input type="radio" name="t-level" value="Tertiary / College"><label>Tertiary / College</label></label>
+        <label class="radio-option"><input type="radio" name="t-level" value="Graduate level"><label>Graduate level</label></label>
+      </div>
+    </div>
+    <div class="question">
+      <div class="q-label">Your current stance on ChatGPT in your classes <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="t-stance" value="I use it regularly as a teaching tool"><label>I use it regularly as a teaching tool</label></label>
+        <label class="radio-option"><input type="radio" name="t-stance" value="I use it occasionally in my instruction"><label>I use it occasionally in my instruction</label></label>
+        <label class="radio-option"><input type="radio" name="t-stance" value="I allow students to use it but do not use it myself"><label>I allow students to use it but do not use it myself</label></label>
+        <label class="radio-option"><input type="radio" name="t-stance" value="I discourage its use in my class"><label>I discourage its use in my class</label></label>
+        <label class="radio-option"><input type="radio" name="t-stance" value="I prohibit it entirely"><label>I prohibit it entirely</label></label>
+      </div>
+      <div class="error-msg" id="err-t-stance">Please select an option.</div>
+    </div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-t-profile"></div>
+        <button class="btn btn-primary" onclick="nextPage('t-profile')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- T-D1 -->
+  <div class="section-card" id="page-t-d1" data-strand="teacher">
+    <div class="validation-banner" id="vb-t-d1">Please answer all required questions before continuing.</div>
+    <span class="section-tag">In-service Teacher · Dimension 1</span>
+    <h2 class="section-title">Perceived Learning Impact</h2>
+    <p class="section-desc">Rate your agreement with each statement.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-t-d1"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-t-d1"></div>
+        <button class="btn btn-primary" onclick="nextPage('t-d1')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- T-D2 -->
+  <div class="section-card" id="page-t-d2" data-strand="teacher">
+    <div class="validation-banner" id="vb-t-d2">Please answer all required questions before continuing.</div>
+    <span class="section-tag">In-service Teacher · Dimension 2</span>
+    <h2 class="section-title">Pedagogical Integration</h2>
+    <p class="section-desc">These items assess how you integrate ChatGPT into your instructional design.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-t-d2"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-t-d2"></div>
+        <button class="btn btn-primary" onclick="nextPage('t-d2')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- T-D3 -->
+  <div class="section-card" id="page-t-d3" data-strand="teacher">
+    <div class="validation-banner" id="vb-t-d3">Please answer all required questions before continuing.</div>
+    <span class="section-tag">In-service Teacher · Dimension 3</span>
+    <h2 class="section-title">Academic Integrity & Assessment Redesign</h2>
+    <p class="section-desc">These items assess how you have adapted assessment practices in the age of AI.</p>
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-t-d3"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-t-d3"></div>
+        <button class="btn btn-primary" onclick="nextPage('t-d3')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- T-QUAL -->
+  <div class="section-card" id="page-t-qual" data-strand="teacher">
+    <div class="validation-banner" id="vb-t-qual">Please answer all required questions before continuing.</div>
+    <span class="section-tag">In-service Teacher · Part B — Open-Ended</span>
+    <h2 class="section-title">Teacher Reflection</h2>
+    <p class="section-desc">Please answer each question with specific examples from your actual teaching experience.</p>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-T1</span> Describe one classroom activity you designed so that students must genuinely learn English skills even while using ChatGPT.</div>
+      <textarea class="q-input" id="t-oq1" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-T2</span> What is the biggest challenge you face in ensuring English learning is authentic when students have access to ChatGPT?</div>
+      <textarea class="q-input" id="t-oq2" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-T3</span> Share a prompt you have used or encouraged students to use that genuinely promotes English learning.</div>
+      <textarea class="q-input" id="t-oq3" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-T4</span> How has ChatGPT changed the way you think about what it means to teach English well? <span style="color:var(--ink-faint);font-size:12px">(Optional)</span></div>
+      <textarea class="q-input" id="t-oq4" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-t-qual"></div>
+        <button class="btn btn-primary" onclick="nextPage('t-qual')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PART C — PROMPT LOG ═══════════════════════ -->
+  <div class="section-card" id="page-prompt-log">
+    <div class="validation-banner" id="vb-prompt-log">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Part C — All Respondents</span>
+    <h2 class="section-title">ChatGPT Prompt Log</h2>
+    <p class="section-desc">Submit up to 3 actual prompts you have used with ChatGPT for English learning or teaching tasks. All prompts will be anonymized.</p>
+
+    <div class="question">
+      <div class="q-label"><span class="q-code">PL1</span> Copy or reconstruct a prompt you recently typed into ChatGPT for an English task.</div>
+      <div class="q-hint">Submit the closest version you can recall. No need to be perfect.</div>
+      <textarea class="q-input" id="pl-1" placeholder="Your prompt here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label">What type of prompt was Log 1?</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Task delegation"><label>Task delegation — I asked ChatGPT to do the full task for me</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Editing/feedback"><label>Editing/feedback — I asked ChatGPT to improve something I already wrote</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Explanation"><label>Explanation — I asked ChatGPT to explain a concept or rule</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Brainstorming"><label>Brainstorming — I asked for ideas, then developed them myself</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Critique/evaluation"><label>Critique/evaluation — I asked ChatGPT to assess my work</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Dialogue/practice"><label>Dialogue/practice — I used ChatGPT as a conversation partner</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Translation/paraphrase"><label>Translation/paraphrase</label></label>
+        <label class="radio-option"><input type="radio" name="pl-type1" value="Lesson/material design"><label>Lesson/material design</label></label>
+      </div>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">PL2</span> (Optional) Submit a second recent ChatGPT prompt.</div>
+      <textarea class="q-input" id="pl-2" placeholder="Leave blank if you have only one to share..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">PL3</span> (Optional) Submit a third recent ChatGPT prompt.</div>
+      <textarea class="q-input" id="pl-3" placeholder="Leave blank if you have only two to share..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">PL-R</span> Looking at the prompts above, what do they say about how you use ChatGPT for learning or teaching?</div>
+      <div class="q-hint">A 2–3 sentence self-reflection is sufficient.</div>
+      <textarea class="q-input" id="pl-reflect" placeholder="Your reflection here..."></textarea>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-prompt-log"></div>
+        <button class="btn btn-primary" onclick="nextPage('prompt-log')">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ PART D — POLICY ═══════════════════════ -->
+  <div class="section-card" id="page-policy">
+    <div class="validation-banner" id="vb-policy">Please answer all required questions before continuing.</div>
+    <span class="section-tag">Part D — All Respondents</span>
+    <h2 class="section-title">Institutional GenAI Access & Policy</h2>
+    <p class="section-desc">This section explores your views on school- or university-managed GenAI access with usage monitoring, content filters, access limits, and clear academic use policies.</p>
+
+    <div class="likert-scroll">
+      <table class="likert-table"><thead><tr><th>Statement</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody id="body-policy"></tbody></table>
+    </div>
+    <div class="likert-scale-row"><span>1 = Strongly Disagree</span><span>5 = Strongly Agree</span></div>
+
+    <div class="question" style="margin-top:1.75rem">
+      <div class="q-label">Which institutional GenAI access model do you most prefer? <span class="q-required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="p-model" value="Full open access"><label>Full open access — no monitoring, no restrictions</label></label>
+        <label class="radio-option"><input type="radio" name="p-model" value="Monitored access"><label>Monitored access — usage is logged but no content restrictions</label></label>
+        <label class="radio-option"><input type="radio" name="p-model" value="Controlled access"><label>Controlled access — usage logged, content filtered, and per-task limits enforced</label></label>
+        <label class="radio-option"><input type="radio" name="p-model" value="Restricted access"><label>Restricted access — only available for approved tasks or courses</label></label>
+        <label class="radio-option"><input type="radio" name="p-model" value="No institutional access"><label>No institutional access — use own personal accounts</label></label>
+        <label class="radio-option"><input type="radio" name="p-model" value="Ban GenAI entirely"><label>GenAI should be banned in academic settings entirely</label></label>
+      </div>
+      <div class="error-msg" id="err-p-model">Please select an option.</div>
+    </div>
+
+    <div class="question">
+      <div class="q-label">Which access controls would you consider reasonable? (Select all that apply)</div>
+      <div class="check-group" id="p-controls">
+        <label class="check-option"><input type="checkbox" value="SSO login"><label>Login with school credentials (SSO / institutional email)</label></label>
+        <label class="check-option"><input type="checkbox" value="Query limit"><label>Daily or weekly query limit per user</label></label>
+        <label class="check-option"><input type="checkbox" value="Content filter"><label>Content filter for academic integrity</label></label>
+        <label class="check-option"><input type="checkbox" value="AI disclosure"><label>Mandatory AI-use disclosure when submitting for grading</label></label>
+        <label class="check-option"><input type="checkbox" value="Teacher visibility"><label>Usage visible to teachers for the tasks they assign</label></label>
+        <label class="check-option"><input type="checkbox" value="Academic domains only"><label>Restricted to approved academic domains only</label></label>
+        <label class="check-option"><input type="checkbox" value="Flag task delegation"><label>Automatic flagging of prompts that suggest full task delegation</label></label>
+        <label class="check-option"><input type="checkbox" value="No controls"><label>None of the above — I prefer no controls</label></label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label">Who should have primary authority to set GenAI usage policies?</div>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="p-authority" value="The institution (administration and academic affairs)"><label>The institution (administration and academic affairs)</label></label>
+        <label class="radio-option"><input type="radio" name="p-authority" value="Individual teachers per their own course policies"><label>Individual teachers per their own course policies</label></label>
+        <label class="radio-option"><input type="radio" name="p-authority" value="A joint committee of teachers, students, and administrators"><label>A joint committee of teachers, students, and administrators</label></label>
+        <label class="radio-option"><input type="radio" name="p-authority" value="The national government or DepEd/CHED"><label>The national government or DepEd/CHED</label></label>
+        <label class="radio-option"><input type="radio" name="p-authority" value="The GenAI tool developers themselves"><label>The GenAI tool developers themselves</label></label>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-D1</span> What would an ideal institutional GenAI access and policy framework look like for your school or university?</div>
+      <textarea class="q-input" id="p-oq1" placeholder="Your response here..."></textarea>
+    </div>
+    <div class="question">
+      <div class="q-label"><span class="q-code">OQ-D2</span> Do you have any concerns about institutional monitoring of GenAI use? What would make you more comfortable with it? <span style="color:var(--ink-faint);font-size:12px">(Optional)</span></div>
+      <textarea class="q-input" id="p-oq2" placeholder="Your response here..."></textarea>
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn btn-ghost" onclick="prevPage()">← Back</button>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="step-dots" id="stepDots-policy"></div>
+        <button class="btn btn-success" onclick="submitSurvey()">Submit Survey ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION -->
+  <div id="confirmation">
+    <div class="confirm-icon">✓</div>
+    <h2 class="confirm-title">Thank you for your response!</h2>
+    <p class="confirm-text">
+      Your submission contributes to research on English language learning in the age of GenAI.<br><br>
+      <strong>Principal Investigator:</strong> Dr. Ken D. Gorro, DIT<br>
+      Center for Cloud Computing, Big Data &amp; AI (CCCBDAI)<br>
+      Cebu Technological University – Carmen Campus
+    </p>
+    <button class="btn-export" onclick="exportCSV()">⬇ Download My Response (CSV)</button>
+    <button class="btn-export-ghost" onclick="window.location.reload()">Submit Another Response</button>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const LIKERT_DATA = {
+  's-d1': [
+    ['S1.1','I can explain grammar rules and vocabulary I encountered through ChatGPT in my own words.'],
+    ['S1.2','After using ChatGPT for an English task, I can complete a similar task independently without it.'],
+    ['S1.3','I notice my English writing has improved over time, even though I use ChatGPT regularly.'],
+    ['S1.4','I understand the ideas and language in the ChatGPT outputs I use — I do not just copy them.'],
+    ['S1.5','I can identify grammatical structures or writing techniques in ChatGPT\'s output and explain them.'],
+    ['S1.6','My English proficiency (tests, quizzes, class performance) reflects genuine knowledge, not just AI-assisted work.'],
+  ],
+  's-d2': [
+    ['S2.1','I use ChatGPT to generate complete essays or paragraphs that I submit as my own work. (R)'],
+    ['S2.2','I use ChatGPT to check and improve drafts that I have already written myself.'],
+    ['S2.3','I ask ChatGPT to explain grammar rules, word meanings, or writing concepts to me.'],
+    ['S2.4','I use ChatGPT to get ideas or outlines, then write the actual content myself.'],
+    ['S2.5','I engage in practice conversations with ChatGPT to improve my spoken or written English.'],
+    ['S2.6','I critically read ChatGPT outputs and revise or question parts that seem wrong or unclear.'],
+    ['S2.7','I tell my teacher honestly when and how I used ChatGPT in completing a task.'],
+  ],
+  's-d3': [
+    ['S3.1','I am aware of my own strengths and weaknesses in English when I use ChatGPT.'],
+    ['S3.2','I set specific learning goals for myself before opening ChatGPT for an English task.'],
+    ['S3.3','After using ChatGPT, I reflect on what I learned from the interaction.'],
+    ['S3.4','I can evaluate whether a ChatGPT response is accurate, appropriate, and well-written.'],
+    ['S3.5','I consciously control how much I rely on ChatGPT based on my learning objectives.'],
+  ],
+  'b-d1': [
+    ['B1.1','My BSED English program has adequately prepared me to teach English in an era where students have access to GenAI tools like ChatGPT.'],
+    ['B1.2','I have learned specific strategies in my program for designing English lessons that ensure genuine learning even when students use ChatGPT.'],
+    ['B1.3','My coursework has helped me understand how to use ChatGPT as a pedagogical tool rather than just a content generator.'],
+    ['B1.4','I feel confident evaluating whether student work reflects authentic learning or AI over-reliance.'],
+    ['B1.5','The language teaching theories I have studied can be adapted effectively for a GenAI classroom.'],
+    ['B1.6','I believe GenAI literacy should be a formal, dedicated part of the BSED English curriculum.'],
+  ],
+  'b-d2': [
+    ['B2.1','I use ChatGPT to generate lesson plans or instructional materials that I submit as my own design. (R)'],
+    ['B2.2','I use ChatGPT to critique or improve lesson plans I have already drafted myself.'],
+    ['B2.3','I ask ChatGPT to explain SLA theories or teaching methodologies to supplement my understanding.'],
+    ['B2.4','I use ChatGPT to simulate how a student might respond to a task so I can anticipate learning difficulties.'],
+    ['B2.5','I practice explaining English grammar or vocabulary using ChatGPT as a feedback partner.'],
+    ['B2.6','I reflect on ChatGPT\'s pedagogical suggestions critically rather than accepting them without evaluation.'],
+    ['B2.7','I intend to teach my future students how to use GenAI tools ethically and productively.'],
+  ],
+  'b-d3': [
+    ['B3.1','I can design English tasks that require students to demonstrate genuine understanding that ChatGPT cannot simply do for them.'],
+    ['B3.2','I know how to use formative assessment strategies (oral, portfolio, process-based) that make AI shortcuts less effective.'],
+    ['B3.3','I understand how to scaffold GenAI use so that it supports the language learning process rather than replacing it.'],
+    ['B3.4','I can teach students to use ChatGPT as a revision and feedback tool rather than a writing replacement.'],
+    ['B3.5','I am prepared to facilitate critical discussions about the ethical and pedagogical limits of GenAI.'],
+    ['B3.6','I believe that when used well, GenAI tools can enhance — not diminish — authentic English language development.'],
+  ],
+  't-d1': [
+    ['T1.1','I believe students can achieve genuine English language learning even when ChatGPT is widely available.'],
+    ['T1.2','Most students in my class who regularly use ChatGPT show observable improvement in English proficiency.'],
+    ['T1.3','ChatGPT has reduced students\' intrinsic motivation to develop their own English writing skills. (R)'],
+    ['T1.4','I can distinguish between student work that reflects genuine learning and work that is primarily AI-generated.'],
+    ['T1.5','Students who use ChatGPT strategically as a learning tool outperform those who use it as a task shortcut.'],
+  ],
+  't-d2': [
+    ['T2.1','I have redesigned at least one major assessment to ensure ChatGPT cannot replace genuine student effort.'],
+    ['T2.2','I use ChatGPT as a classroom teaching tool (e.g., analyzing its outputs together with students).'],
+    ['T2.3','I explicitly teach students how to use ChatGPT in ways that promote learning rather than replace it.'],
+    ['T2.4','I design tasks that require students to demonstrate understanding beyond what ChatGPT can generate.'],
+    ['T2.5','I encourage students to use ChatGPT for feedback and revision rather than initial text generation.'],
+    ['T2.6','I have discussed with students the ethical dimensions of AI use in English work.'],
+  ],
+  't-d3': [
+    ['T3.1','I have modified my grading rubrics to credit students\' process, thinking, and revision — not just the final product.'],
+    ['T3.2','I require students to document and reflect on how they used ChatGPT in completing a task.'],
+    ['T3.3','I use in-class oral or written tasks that ChatGPT cannot do for students as authentic learning evidence.'],
+    ['T3.4','I feel confident that my current assessments accurately measure students\' actual English learning.'],
+    ['T3.5','I have collaborated with colleagues or attended training to redesign assessment in the age of AI.'],
+  ],
+  'policy': [
+    ['P1','I am in favor of our institution providing official, managed access to GenAI tools for all students and faculty.'],
+    ['P2','Institutional access with usage monitoring and content controls would make GenAI use more responsible and ethical.'],
+    ['P3','Uncontrolled personal access to GenAI tools poses a greater academic integrity risk than monitored institutional access.'],
+    ['P4','A clear institutional policy on GenAI use would help me use these tools more appropriately.'],
+    ['P5','I trust that my institution can set fair and reasonable access controls without being overly restrictive.'],
+    ['P6','Providing controlled institutional access is better than banning it, because banning does not stop students from using it anyway.'],
+    ['P7','I would be comfortable having my GenAI usage logged by the institution for academic integrity purposes.'],
+    ['P8','Access limits set by the institution would encourage more thoughtful and intentional use of GenAI.'],
+  ],
+};
+
+const STRAND_PAGES = {
+  student: ['cover','s-profile','s-d1','s-d2','s-d3','s-qual','prompt-log','policy'],
+  bsed:    ['cover','b-profile','b-d1','b-d2','b-d3','b-qual','prompt-log','policy'],
+  teacher: ['cover','t-profile','t-d1','t-d2','t-d3','t-qual','prompt-log','policy'],
+};
+
+let currentStrand = null;
+let currentPages = [];
+let currentPageIdx = 0;
+let responses = {};
+
+function buildLikertGrid(bodyId, items) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  body.innerHTML = '';
+  items.forEach(([code, text]) => {
+    const tr = document.createElement('tr');
+    let tds = `<td><span class="item-code">${code}</span>${text}</td>`;
+    for (let v = 1; v <= 5; v++) {
+      tds += `<td><input type="radio" name="likert-${code}" value="${v}" onchange="saveResponse('likert-${code}', ${v})"></td>`;
+    }
+    tr.innerHTML = tds;
+    body.appendChild(tr);
+  });
+}
+
+function init() {
+  Object.entries(LIKERT_DATA).forEach(([key, items]) => buildLikertGrid(`body-${key}`, items));
+  document.querySelectorAll('.radio-option input[type=radio]').forEach(input => {
+    input.addEventListener('change', function() {
+      document.querySelectorAll(`.radio-option input[name="${this.name}"]`).forEach(r => {
+        r.closest('.radio-option').classList.remove('selected');
+      });
+      this.closest('.radio-option').classList.add('selected');
+    });
+  });
+  document.querySelectorAll('.check-option input[type=checkbox]').forEach(input => {
+    input.addEventListener('change', function() {
+      this.closest('.check-option').classList.toggle('checked', this.checked);
+    });
+  });
+}
+
+function startSurvey() {
+  const sel = document.querySelector('input[name="respondentType"]:checked');
+  if (!sel) {
+    document.getElementById('err-respondentType').classList.add('show');
+    return;
+  }
+  document.getElementById('err-respondentType').classList.remove('show');
+  currentStrand = sel.value;
+  currentPages = STRAND_PAGES[currentStrand];
+  currentPageIdx = 1;
+  showPage(currentPageIdx);
+}
+
+function showPage(idx) {
+  document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+  const pageId = currentPages[idx];
+  const el = document.getElementById(`page-${pageId}`);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress(idx);
+}
+
+function updateProgress(idx) {
+  const total = currentPages.length - 1;
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Step ${idx + 1} of ${total + 1}`;
+}
+
+function validatePage(pageId) {
+  let valid = true;
+  const banner = document.getElementById(`vb-${pageId}`);
+
+  if (pageId === 'cover') {
+    const sel = document.querySelector('input[name="respondentType"]:checked');
+    if (!sel) { document.getElementById('err-respondentType').classList.add('show'); valid = false; }
+  }
+
+  const requiredRadios = {
+    's-profile': ['s-freq'],
+    'b-profile': ['b-year','b-exp','b-freq','b-curriculum'],
+    't-profile': ['t-stance'],
+    'policy':    ['p-model'],
+  };
+
+  if (requiredRadios[pageId]) {
+    requiredRadios[pageId].forEach(name => {
+      const sel = document.querySelector(`input[name="${name}"]:checked`);
+      const err = document.getElementById(`err-${name}`);
+      if (!sel) { if (err) err.classList.add('show'); valid = false; }
+      else { if (err) err.classList.remove('show'); }
+    });
+  }
+
+  const likertPages = ['s-d1','s-d2','s-d3','b-d1','b-d2','b-d3','t-d1','t-d2','t-d3','policy'];
+  if (likertPages.includes(pageId)) {
+    const key = pageId === 'policy' ? 'policy' : pageId;
+    const items = LIKERT_DATA[key] || [];
+    items.forEach(([code]) => {
+      const sel = document.querySelector(`input[name="likert-${code}"]:checked`);
+      if (!sel) valid = false;
+    });
+  }
+
+  if (banner) banner.classList.toggle('show', !valid);
+  return valid;
+}
+
+function nextPage(pageId) {
+  if (!validatePage(pageId)) return;
+  collectResponses(pageId);
+  currentPageIdx++;
+  if (currentPageIdx >= currentPages.length) {
+    submitSurvey();
+    return;
+  }
+  showPage(currentPageIdx);
+}
+
+function prevPage() {
+  if (currentPageIdx <= 0) return;
+  currentPageIdx--;
+  showPage(currentPageIdx);
+}
+
+function collectResponses(pageId) {
+  document.querySelectorAll(`#page-${pageId} input[type=text], #page-${pageId} textarea`).forEach(el => {
+    if (el.id) responses[el.id] = el.value;
+  });
+  document.querySelectorAll(`#page-${pageId} input[type=radio]:checked`).forEach(el => {
+    responses[el.name] = el.value;
+  });
+  document.querySelectorAll(`#page-${pageId} input[type=checkbox]:checked`).forEach(el => {
+    const key = el.closest('.check-group').id || 'checkboxes';
+    if (!responses[key]) responses[key] = [];
+    responses[key].push(el.value);
+  });
+  document.querySelectorAll(`#page-${pageId} input[type=radio][name^="likert-"]:checked`).forEach(el => {
+    responses[el.name] = el.value;
+  });
+}
+
+function submitSurvey() {
+  if (!validatePage('policy')) return;
+  collectResponses('policy');
+  responses['timestamp'] = new Date().toISOString();
+  responses['respondentType'] = currentStrand;
+  document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('confirmation').classList.add('active');
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Complete';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function saveResponse(key, val) { responses[key] = val; }
+
+function exportCSV() {
+  const rows = [['Field','Response']];
+  Object.entries(responses).forEach(([k, v]) => {
+    const val = Array.isArray(v) ? v.join('; ') : v;
+    rows.push([k, String(val).replace(/"/g,'""')]);
+  });
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `survey_response_${Date.now()}.csv`;
+  a.click();
+}
+
+init();
+</script>
+</body>
+</html>
